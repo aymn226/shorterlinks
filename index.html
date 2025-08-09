@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkShort - اختصار الروابط</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            direction: rtl;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        input[type="url"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            direction: ltr;
+            text-align: left;
+        }
+        
+        input[type="url"]:focus {
+            outline: none;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            display: none;
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 1px solid #e0e6ff;
+        }
+        
+        .short-link {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            word-break: break-all;
+            direction: ltr;
+            text-align: left;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        
+        .copy-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        }
+        
+        .copy-btn:hover {
+            background: #218838;
+        }
+        /* صفحة الرابط المختصر */
+        
+        .redirect-page {
+            display: none;
+        }
+        
+        .adblock-warning {
+            background: #ff6b6b;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .adblock-warning h2 {
+            margin-bottom: 10px;
+        }
+        
+        .countdown {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+        
+        .access-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            display: none;
+        }
+        
+        .access-btn:hover {
+            background: #218838;
+        }
+        
+        .ad-placeholder {
+            width: 300px;
+            height: 250px;
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            border-radius: 5px;
+            color: #999;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- الصفحة الرئيسية -->
+    <div class="container" id="mainPage">
+        <h1>LinkShort</h1>
+        <p class="subtitle">اختصر روابطك واحصل على روابط آمنة</p>
+
+        <div class="input-group">
+            <input type="url" id="originalUrl" placeholder="أدخل الرابط هنا (مثال: https://example.com)" required>
+        </div>
+
+        <button class="btn" onclick="shortenLink()">إنشاء رابط مختصر</button>
+
+        <div class="result" id="result">
+            <h3>تم إنشاء الرابط المختصر!</h3>
+            <div class="short-link" id="shortLinkDisplay"></div>
+            <button class="copy-btn" onclick="copyLink()">نسخ الرابط</button>
+            <button class="copy-btn" onclick="resetForm()">إنشاء رابط جديد</button>
+        </div>
+    </div>
+
+    <!-- صفحة الرابط المختصر -->
+    <div class="container redirect-page" id="redirectPage">
+        <h1>جاري التحضير...</h1>
+
+        <div class="adblock-warning" id="adblockWarning">
+            <h2>⚠️ تم اكتشاف مانع الإعلانات!</h2>
+            <p>يرجى إزالة مانع الإعلانات (AdBlock) أو تغيير المتصفح للمتابعة</p>
+            <p>هذا مطلوب لضمان عمل الموقع بشكل صحيح</p>
+        </div>
+
+        <div class="ad-placeholder">
+            <span>مساحة إعلانية</span>
+        </div>
+
+        <div class="countdown" id="countdown">5</div>
+        <p>ثواني متبقية قبل توجيهك للرابط الأصلي...</p>
+
+        <button class="access-btn" id="accessBtn" onclick="redirectToOriginal()">
+            الانتقال إلى الرابط الأصلي
+        </button>
+    </div>
+
+    <script>
+        // متغيرات عامة
+        let originalLink = '';
+        let shortLinks = {};
+
+        // إنشاء رابط مختصر
+        function shortenLink() {
+            const url = document.getElementById('originalUrl').value;
+
+            if (!url || !isValidUrl(url)) {
+                alert('يرجى إدخال رابط صحيح');
+                return;
+            }
+
+            // إنشاء معرف فريد للرابط
+            const shortId = generateShortId();
+            const shortUrl = window.location.origin + window.location.pathname + '?id=' + shortId;
+
+            // حفظ الرابط
+            shortLinks[shortId] = url;
+            localStorage.setItem('shortLinks', JSON.stringify(shortLinks));
+
+            // عرض النتيجة
+            document.getElementById('shortLinkDisplay').textContent = shortUrl;
+            document.getElementById('result').style.display = 'block';
+        }
+
+        // التحقق من صحة الرابط
+        function isValidUrl(string) {
+            try {
+                new URL(string);
+                return true;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        // إنشاء معرف قصير
+        function generateShortId() {
+            return Math.random().toString(36).substr(2, 8);
+        }
+
+        // نسخ الرابط
+        function copyLink() {
+            const shortLink = document.getElementById('shortLinkDisplay').textContent;
+            navigator.clipboard.writeText(shortLink).then(() => {
+                alert('تم نسخ الرابط!');
+            });
+        }
+
+        // إعادة تعيين النموذج
+        function resetForm() {
+            document.getElementById('originalUrl').value = '';
+            document.getElementById('result').style.display = 'none';
+        }
+
+        // كشف مانع الإعلانات
+        function detectAdBlock() {
+            return new Promise((resolve) => {
+                const testAd = document.createElement('div');
+                testAd.innerHTML = '&nbsp;';
+                testAd.className = 'adsbox';
+                testAd.style.position = 'absolute';
+                testAd.style.left = '-10000px';
+                document.body.appendChild(testAd);
+
+                setTimeout(() => {
+                    const adBlocked = testAd.offsetHeight === 0;
+                    document.body.removeChild(testAd);
+                    resolve(adBlocked);
+                }, 100);
+            });
+        }
+
+        // بدء العد التنازلي
+        function startCountdown() {
+            let count = 5;
+            const countdownEl = document.getElementById('countdown');
+            const accessBtn = document.getElementById('accessBtn');
+
+            const timer = setInterval(() => {
+                count--;
+                countdownEl.textContent = count;
+
+                if (count <= 0) {
+                    clearInterval(timer);
+                    countdownEl.style.display = 'none';
+                    accessBtn.style.display = 'inline-block';
+                }
+            }, 1000);
+        }
+
+        // التوجه للرابط الأصلي
+        function redirectToOriginal() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = urlParams.get('id');
+            const savedLinks = JSON.parse(localStorage.getItem('shortLinks') || '{}');
+
+            if (savedLinks[id]) {
+                window.location.href = savedLinks[id];
+            } else {
+                alert('الرابط غير موجود أو منتهي الصلاحية');
+            }
+        }
+
+        // تحميل الصفحة
+        window.onload = async function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = urlParams.get('id');
+
+            if (id) {
+                // صفحة الرابط المختصر
+                document.getElementById('mainPage').style.display = 'none';
+                document.getElementById('redirectPage').style.display = 'block';
+
+                // التحقق من مانع الإعلانات
+                const adBlockDetected = await detectAdBlock();
+
+                if (adBlockDetected) {
+                    document.getElementById('adblockWarning').style.display = 'block';
+                    return;
+                }
+
+                // بدء العد التنازلي إذا لم يتم اكتشاف مانع الإعلانات
+                startCountdown();
+            } else {
+                // الصفحة الرئيسية
+                shortLinks = JSON.parse(localStorage.getItem('shortLinks') || '{}');
+            }
+        };
+
+        // إضافة محاولات إضافية لكشف مانع الإعلانات
+        function additionalAdBlockCheck() {
+            // محاولة تحميل ملف وهمي للإعلانات
+            const fakeAd = new XMLHttpRequest();
+            fakeAd.open('GET', '/ads.js', true);
+            fakeAd.onreadystatechange = function() {
+                if (fakeAd.readyState === 4 && fakeAd.status === 404) {
+                    // إذا فشل تحميل الملف، قد يكون بسبب AdBlock
+                    document.getElementById('adblockWarning').style.display = 'block';
+                }
+            };
+            fakeAd.send();
+        }
+    </script>
+</body>
+
+</html>
